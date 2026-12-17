@@ -37,7 +37,7 @@ Three-column layout:
 3. **Salary + Balance display** (`net-box`) — two `.net-half` halves split by a `.net-divider` line. Subtitles (`.net-subtitle`) render as their **own row** (`display:block`) under each label.
    - Left half: computed take-home. Label reads **NET SALARY** when deductions are on, **SALARY** when off; subtitle updates accordingly.
    - Right half: **BALANCE (Salary − Spent)** — salary minus paid rows (full) and ongoing rows (prorated).
-   - **Colour scheme is consistent across themes (do not swap):** SALARY = green (`#4caf50` dark / `#3a7a2a` light); BALANCE = amber (`#ffb300` dark / `#b8762a` light); BALANCE `.neg` = red (`#ff5252` dark / `#b02000` light). Shows `RM —` while gross is empty.
+   - **Colour scheme is consistent across themes (do not swap):** SALARY = green (`#4caf50` dark / `#3a7a2a` light); BALANCE = amber (`#ffb300` dark / `#9a5f1c` light — darkened from `#b8762a` 2026-12 for contrast); BALANCE `.neg` = red (`#ff5252` dark / `#b02000` light). Shows `RM —` while gross is empty.
 
 Core function: `calculateSalary()` — reads gross + other, computes deductions, writes hidden `#net` input, triggers `calculate()`.
 
@@ -46,7 +46,7 @@ Core function: `calculateSalary()` — reads gross + other, computes deductions,
 - Drag-to-reorder categories.
 - Each category has a table of items (description + amount).
 - **Category rename:** double-click the title to edit inline; Enter/blur to confirm, Escape to cancel. Tooltip: "Double-click to rename".
-- **Category power toggle (power icon, left of `x`):** the icon is an **inline SVG** (line + arc, `stroke="currentColor"`), NOT the `⏻` character — U+23FB is missing from many phone fonts and rendered as a blank box. Keep it SVG; no external icon fonts (app stays dependency-free). `togglePower()` — disables the whole category for the month: dims it (0.45 opacity), excludes it from Grand Total, Surplus AND Balance. Rows stay visible/editable and keep their Sub-Totals. Click again to re-enable. Lit amber while ON, muted grey when OFF. Persisted per category as `"disabled"` (old saves default to enabled).
+- **Category power toggle (power icon, left of `x`):** the icon is an **inline SVG** (line + arc, `stroke="currentColor"`), NOT the `⏻` character — U+23FB is missing from many phone fonts and rendered as a blank box. Keep it SVG; no external icon fonts (app stays dependency-free). `togglePower()` — disables the whole category for the month: dims it (0.45 opacity), excludes it from Grand Total, Surplus AND Balance. Rows stay visible/editable and keep their Sub-Totals. Click again to re-enable. Lit amber while ON, muted grey when OFF. Persisted per category as `"disabled"` (old saves default to enabled). **OFF look (2026-12):** only the body, title, arrow and header total fade (0.45); the power button stays full strength (it is the only way back), the border turns dashed and an `OFF` tag follows the title (`.header-left::after`).
 - **Header button swap on collapse:** open panel shows only `x`; collapsed panel hides `x` and shows `⏻` instead (`.collapsed` class set by `toggleCategory()`; CSS at `.category:not(.collapsed):not(.cat-disabled) .power-btn`). **Exception:** a **disabled** (powered-off) category shows **only** its `⏻` in both states — the `x` is hidden while disabled (`.category.cat-disabled .header-btns button.danger`) and the `⏻` stays visible while expanded (`:not(.cat-disabled)` on the power hide rule). Clicking `⏻` re-enables it, which brings the `x` back. So: to power a category OFF it must be collapsed first, but a category that is already OFF can be powered back ON while expanded.
 - **No Save button (2026-07):** everything auto-saves, so the manual Save button was retired (its info-tip removed with it). Bottom-right now holds **Add Category**; the commitments header's top-right holds **`↺`** (`.restart-btn`, Untick All — amber `#ffb300` dark / `#b8762a` light). `manualSave()` remains defined but unreferenced. The "Saved" flash fades in/out (`#saveStatus.show`, 0.35s opacity transition, 1.6s hold).
 - **New category starts with one empty row** (`addCategory()` passes a blank row) — next tap is typing, not "Add Row".
@@ -63,10 +63,11 @@ Actions cell is `[✓] [◐] [del]`; the Amount cell holds `[input] [cadence bad
   - **Plain row:** grays the row (0.45 opacity), counts the **full amount** as spent; flips to `↺` to restore.
   - **Ongoing row (weekly/daily):** fills the counter to **X/X** ("done fully this cycle"), grays the row, flips to `↺`; clicking again resets the counter to **0**. The cadence and ongoing state are **never** touched — `✓` no longer converts an ongoing row to `paid`.
 - **`◐` (actions) — CADENCE chooser** (`onOngoingBtn()` → `#cadencePopover`): `Daily` / `Weekly` / `[X] times [set]`. Sets `dataset.cadence` and marks the row ongoing (`popPickCadence()` / `popSetCadenceX()`). The current one is highlighted. **Clicking the already-active cadence again toggles the row back to a plain `active` row** (undo) — Balance immediately drops its amount×times and the Sub-Total reverts to the raw amount.
+- **Cadence badge text shows progress (2026-12):** `weekly 2/4`, `daily 9/31`, custom `1/3 times` — computed in `applyRowState()`. The badge is `role="button"`, `tabindex=0`, Enter/Space opens it.
 - **Cadence badge (Amount cell) — TIMES chooser** (`onBadge()` → `#statePopover`): visible only when ongoing, shows the cadence. Opens a 2-row popover: `Current: <t> times | RM <amount×t> (spent)` + `Update: [input] set` (`popSetTimesPaid()` → `dataset.times`). The input **auto-saves on blur / Enter** (`onchange="popSetTimesPaid()"`); the `set` button remains as an explicit fallback. Either keeps the popover open and refreshes the Current line. When `dataset.times` reaches N (X/X), `applyRowState()` grays the row like a paid row while keeping the cadence badge visible.
 - **Two numbers, `rowInstallments(row)` = N:**
   - **N** (month total, from cadence): `daily` = days in month (28–31), `weekly` = `ceil(days ÷ 7)`, `X` = the custom count.
-  - **Sub-Total column + Grand Total** = `amount × N` (the full month plan). Changing times does NOT move them.
+  - **Running total column + Grand Total**: each row adds `amount × N` (the full month plan) to the category's **running total** (cumulative down the table — header renamed from "Sub-Total" to "Running total" 2026-12). Changing times does NOT move them.
   - **Balance** = `amount × timesPaid` (what's actually been spent so far). `timesPaid` is **capped at N** — the Update input's `max` = N, and `capTimesToInstallments()` clamps it when the cadence shrinks.
 
 **↺ Untick All** (`untickAll()`) is the new-month ritual: **paid** rows restore to active; **ongoing** rows keep their weekly/daily cadence and only reset the times-paid counter to **0** (they are NOT forced back to plain active rows, so the cadence is never lost).
@@ -86,7 +87,11 @@ After a promote, the `#undoToast` appears bottom-center for 5s — **Undo** move
 - Dark background: `#121212` / `#1b1b1b` / `#1e1e1e`
 - Accent green: `#2e7d32` (buttons), `#4caf50` (values/links)
 - Danger red: `#b71c1c`
-- Font: Segoe UI, 13px base
+- Font: `"Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif`, 13px base, `tabular-nums` (aligned digits); buttons and inputs inherit it. Phones have no Segoe UI — the stack keeps them sans-serif.
+- Money display goes through `money(n)` → `4,662.75` (display only; the hidden `#net` input and saved data stay plain numbers).
+- Grey secondary text `#888` (was `#555`/`#666`, failed contrast). Light buttons `#9a5f1c` (white text 5.2:1); small amber text in light mode `#8a4f12`; light Surplus `#2d6a1f`.
+- Keyboard focus ring: `:focus-visible` 2px `#4caf50` (dark) / `#6e4210` (light).
+- **Desktop delete buttons** (`button.danger`, ≥601px): quiet red outline, red fill only on hover/focus. Phone keeps solid red.
 - Light mode: `body.light` class toggled by `toggleLightMode()`. Container: `#e2d9cd` (darker than body `#f3eee7` for depth). "Include" label, checkbox accent, "Budgeting Workshop" text all have light mode overrides.
 
 ## Salary Grid Layout (Desktop + Mobile)
@@ -108,13 +113,17 @@ After a promote, the `#undoToast` appears bottom-center for 5s — **Undo** move
 - **Menu button** is `≡`, standard green (amber accent tried 2026-07, reverted). Restart `↺` is grey `#555` dark / standard amber light (amber-dark also tried, too loud).
 - **Mobile declutter**: net-box subtitles ("Gross + Other − Deductions" / "Salary − Spent"), the PCB hint line, and all deduction percentages (`span.pct`) are hidden under 600px. `#popCadenceX` is pinned (`flex: 1 1 40px; min-width: 0`) so native number-input widths can't make the times-row wider than the other popover rows.
 - **Double-click any input** selects all its text (`document` dblclick → `input.select()`); dragging text inside an input no longer starts a category drag (`enableDrag` cancels `dragstart` when it originates from an input)
+- **Tap targets (2026-12):** row/header icon buttons ≥ 36×32px, every button ≥ 32px tall, 4px extra gap between row buttons, inputs 16px (iOS Safari zooms below 16px). On ongoing rows the cadence badge wraps **under** the amount input (Item 48% / Amount 26% when a badge shows).
 - Tables: `min-width: 280px`, horizontal scroll on `.category-body` and `.planning`
 - Amount column: `width: 60px`
 - `.planning-row` stacks to column
 
+## Accessibility (2026-12)
+`<html lang="en">`, peribahasa `lang="ms"`; `aria-label` on ☰, ↺, ◐, ✓ (mirrors its title), x, ⏻ (`aria-pressed`), del, every table input (Item/Amount/Notes) and the deductions checkbox; Gross/Other labels use `for=`. Category header is `role="button" tabindex=0 aria-expanded`, Enter/Space toggles it. Light-mode popover hover is gated by `@media (hover: hover)` and `body.light … .pop-sel` keeps the selected cadence visible.
+
 ## Quotes
 
-All quotes verified via web search unless marked otherwise. Style: `.quote-line` class — italic, `#555` (dark) / `#7a5c35` (light), plain text only. Considerations and Breakdown sit inline beside the Add Row button.
+All quotes verified via web search unless marked otherwise. Style: `.quote-line` class — italic, `#888` (dark) / `#7a5c35` (light), plain text only. Considerations and Breakdown sit inline beside the Add Row button.
 
 ### In Use
 
