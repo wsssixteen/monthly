@@ -1,5 +1,5 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -127,6 +127,15 @@
       /* Only stretch inputs inside table cells */
       td input {
         width: 100%;
+      }
+
+      /* Keyboard focus ring (mouse clicks don't show it) */
+      :focus-visible {
+        outline: 2px solid #4caf50;
+        outline-offset: 1px;
+      }
+      body.light :focus-visible {
+        outline-color: #6e4210;
       }
 
       .container {
@@ -1036,7 +1045,7 @@
           </button>
           <button onclick="resetAll()" style="background: #555">Reset</button>
         </div>
-        <button class="hamburger-btn" onclick="toggleHamburger()">≡</button>
+        <button class="hamburger-btn" onclick="toggleHamburger()" aria-label="Menu">≡</button>
         <div class="hamburger-menu" id="hamburgerMenu">
           <button onclick="exportJSON(); closeHamburger()">Export</button>
           <button onclick="document.getElementById('importFile').click(); closeHamburger()">Import</button>
@@ -1052,9 +1061,9 @@
         <div class="breakdown-box">
           <div class="commitments-title">Income</div>
           <div class="income-inputs">
-            <label class="small">Gross Salary (RM)</label>
+            <label class="small" for="gross">Gross Salary (RM)</label>
             <input type="number" id="gross" oninput="calculateSalary(); autoSaveDebounced()" style="width: 200px" />
-            <label class="small">Other Income (RM)</label>
+            <label class="small" for="other">Other Income (RM)</label>
             <input type="number" id="other" oninput="calculateSalary(); autoSaveDebounced()" style="width: 200px" />
           </div>
           <div class="quote-line">Economy is the art of making the most of life.</div>
@@ -1065,7 +1074,7 @@
           <div class="commitments-title" style="display:flex;justify-content:space-between;align-items:center;">
             <span>Salary Deductions</span>
             <label style="font-size:11px;font-weight:normal;color:#aaa;cursor:pointer;letter-spacing:normal;text-transform:none;display:flex;align-items:center;gap:4px;">
-              <input type="checkbox" id="deductionsEnabled" checked title="Include deductions" onchange="calculateSalary(); autoSaveNow()" style="width:auto;background:unset;border:unset;padding:0;" />
+              <input type="checkbox" id="deductionsEnabled" checked title="Include deductions" aria-label="Include deductions" onchange="calculateSalary(); autoSaveNow()" style="width:auto;background:unset;border:unset;padding:0;" />
             </label>
           </div>
           <div class="deductions-grid">
@@ -1127,7 +1136,7 @@
             </span>
           </div>
           <div class="commitments-add">
-            <button class="restart-btn" onclick="untickAll()" title="Set every row back to active — new month start">↺</button>
+            <button class="restart-btn" onclick="untickAll()" title="Set every row back to active — new month start" aria-label="Untick all rows">↺</button>
           </div>
         </div>
 
@@ -1180,7 +1189,7 @@
           </table>
           <div style="margin-top:6px; display:flex; align-items:center; gap:12px;">
             <button onclick="addBreakdownRow()">Add Row</button>
-            <div class="quote-line" style="margin-top:0;">Sikit-sikit, lama-lama jadi bukit.</div>
+            <div class="quote-line" lang="ms" style="margin-top:0;">Sikit-sikit, lama-lama jadi bukit.</div>
           </div>
         </div>
       </div>
@@ -1407,6 +1416,7 @@
           : ongoingFull ? "Done this cycle (X/X) — click to reset counter"
           : st === "ongoing" ? "Mark this cycle fully done (X/X)"
           : "Mark as paid (full amount)";
+        paidBtn.setAttribute("aria-label", paidBtn.title);
         const ongBtn = row.querySelector(".ongoing-btn");
         if (ongBtn) ongBtn.classList.toggle("ongoing-active", st === "ongoing");
         // Amount-cell badge: shows the cadence, visible only when the row is ongoing
@@ -1705,15 +1715,15 @@
         container.draggable = true;
 
         container.innerHTML = `
-        <div class="category-header" onclick="toggleCategory(this)">
+        <div class="category-header" onclick="toggleCategory(this)" onkeydown="if ((event.key === 'Enter' || event.key === ' ') &amp;&amp; event.target === this) { event.preventDefault(); toggleCategory(this); }" tabindex="0" role="button" aria-expanded="true">
             <div class="header-left">
                 <span class="arrow">▼</span>
                 <span class="title" title="Double-click to rename" ondblclick="renameCategory(event, this)"></span>
             </div>
             <span class="cat-subtotal"></span>
             <span class="header-btns">
-              <button class="power-btn" title="Enable / disable this category" onclick="event.stopPropagation(); togglePower(this)"><svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path d="M12 3v8M6.2 6.6a8 8 0 1 0 11.6 0" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button>
-              <button class="danger" onclick="event.stopPropagation(); deleteCategory(this)">x</button>
+              <button class="power-btn" title="Enable / disable this category" aria-label="Turn this category on or off" onclick="event.stopPropagation(); togglePower(this)"><svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path d="M12 3v8M6.2 6.6a8 8 0 1 0 11.6 0" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button>
+              <button class="danger" title="Delete this category" aria-label="Delete this category" onclick="event.stopPropagation(); deleteCategory(this)">x</button>
             </span>
         </div>
         <div class="category-body">
@@ -1733,6 +1743,7 @@
         // textContent avoids XSS and attribute/property confusion
         container.querySelector(".title").textContent = name;
         if (disabled) container.classList.add("cat-disabled");
+        container.querySelector(".power-btn").setAttribute("aria-pressed", String(!disabled));
 
         categoriesDiv.appendChild(container);
 
@@ -1754,7 +1765,8 @@
       }
 
       function togglePower(btn) {
-        btn.closest(".category").classList.toggle("cat-disabled");
+        const off = btn.closest(".category").classList.toggle("cat-disabled");
+        btn.setAttribute("aria-pressed", String(!off));
         calculate();
         autoSaveNow();
       }
@@ -1767,10 +1779,12 @@
           body.style.display = "block";
           arrow.innerText = "▼";
           el.closest(".category").classList.remove("collapsed");
+          el.setAttribute("aria-expanded", "true");
         } else {
           body.style.display = "none";
           arrow.innerText = "▶";
           el.closest(".category").classList.add("collapsed");
+          el.setAttribute("aria-expanded", "false");
         }
       }
 
@@ -1820,7 +1834,7 @@
         <td></td>
         <td class="running">0</td>
         <td></td>
-        <td style="text-align:center; white-space:nowrap;"><button class="state-btn" onclick="onPaidBtn(this, event)">✓</button> <button class="ongoing-btn" onclick="onOngoingBtn(this, event)">◐</button> <button class="danger" onclick="deleteRow(this)">del</button></td>
+        <td style="text-align:center; white-space:nowrap;"><button class="state-btn" onclick="onPaidBtn(this, event)">✓</button> <button class="ongoing-btn" title="Repeat: daily, weekly or X times" aria-label="Repeat: daily, weekly or X times" onclick="onOngoingBtn(this, event)">◐</button> <button class="danger" aria-label="Delete row" onclick="deleteRow(this)">del</button></td>
     `;
 
         row.dataset.state = state || "active";
@@ -1835,19 +1849,22 @@
           return inp;
         };
 
-        row.cells[0].appendChild(makeInput(item, onRowInput));
+        row.cells[0].appendChild(makeInput(item, onRowInput)).setAttribute("aria-label", "Item");
         // Amount cell: input + cadence badge (badge opens the Current/Update times popover)
         const amtWrap = document.createElement("div");
         amtWrap.style.cssText = "display:flex;align-items:center;gap:4px;";
-        amtWrap.appendChild(makeInput(amount, onRowInput));
+        amtWrap.appendChild(makeInput(amount, onRowInput)).setAttribute("aria-label", "Amount");
         const badge = document.createElement("span");
         badge.className = "cadence-badge";
         badge.style.display = "none";
         badge.title = "Adjust times paid";
+        badge.setAttribute("role", "button");
+        badge.tabIndex = 0;
         badge.onclick = (ev) => onBadge(badge, ev);
+        badge.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); onBadge(badge, ev); } };
         amtWrap.appendChild(badge);
         row.cells[1].appendChild(amtWrap);
-        row.cells[3].appendChild(makeInput(notes, onNotesInput));
+        row.cells[3].appendChild(makeInput(notes, onNotesInput)).setAttribute("aria-label", "Notes");
 
         applyRowState(row);
         calculate();
@@ -2035,14 +2052,14 @@
           return inp;
         };
 
-        row.cells[0].appendChild(makeInput(item, () => autoSaveDebounced()));
+        row.cells[0].appendChild(makeInput(item, () => autoSaveDebounced())).setAttribute("aria-label", "Item");
         row.cells[1].appendChild(
           makeInput(amount, () => {
             recalcSubtotals(tableId);
             autoSaveDebounced();
           }),
-        );
-        row.cells[3].appendChild(makeInput(notes, () => autoSaveDebounced()));
+        ).setAttribute("aria-label", "Amount");
+        row.cells[3].appendChild(makeInput(notes, () => autoSaveDebounced())).setAttribute("aria-label", "Notes");
 
         recalcSubtotals(tableId);
       }
