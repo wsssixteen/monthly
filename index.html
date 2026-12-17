@@ -1194,7 +1194,7 @@
             <tr>
               <th>Item</th>
               <th>Amount</th>
-              <th>Sub-total</th>
+              <th>Running total</th>
               <th>Notes</th>
               <th></th>
             </tr>
@@ -1211,7 +1211,7 @@
             <tr>
               <th>Item</th>
               <th>Amount</th>
-              <th>Sub-total</th>
+              <th>Running total</th>
               <th>Notes</th>
               <th></th>
             </tr>
@@ -1765,7 +1765,7 @@
                 <tr>
                     <th>Item</th>
                     <th>Amount</th>
-                    <th>Sub-Total</th>
+                    <th>Running total</th>
                     <th>Notes</th>
                     <th></th>
                 </tr>
@@ -2212,9 +2212,9 @@
 
           categoriesDiv.innerHTML = "";
           document.getElementById("planningTable").innerHTML =
-            "<tr><th>Item</th><th>Amount</th><th>Sub-total</th><th>Notes</th><th></th></tr>";
+            "<tr><th>Item</th><th>Amount</th><th>Running total</th><th>Notes</th><th></th></tr>";
           document.getElementById("breakdownTable").innerHTML =
-            "<tr><th>Item</th><th>Amount</th><th>Sub-total</th><th>Notes</th><th></th></tr>";
+            "<tr><th>Item</th><th>Amount</th><th>Running total</th><th>Notes</th><th></th></tr>";
 
           document.getElementById("gross").value = data.gross || 0;
           document.getElementById("other").value = data.other || "";
@@ -2259,9 +2259,9 @@
 
         categoriesDiv.innerHTML = "";
         document.getElementById("planningTable").innerHTML =
-          "<tr><th>Item</th><th>Amount</th><th>Sub-total</th><th>Notes</th><th></th></tr>";
+          "<tr><th>Item</th><th>Amount</th><th>Running total</th><th>Notes</th><th></th></tr>";
         document.getElementById("breakdownTable").innerHTML =
-          "<tr><th>Item</th><th>Amount</th><th>Sub-total</th><th>Notes</th><th></th></tr>";
+          "<tr><th>Item</th><th>Amount</th><th>Running total</th><th>Notes</th><th></th></tr>";
 
         calculate();
       }
