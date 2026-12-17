@@ -722,6 +722,18 @@
           padding: 0 6px;
           font-size: 12px;
         }
+        /* Ongoing rows: the cadence badge drops under the amount so the input keeps its width */
+        .category td:nth-child(2) > div {
+          flex-wrap: wrap;
+        }
+        .category td:nth-child(2) > div > input {
+          flex: 1 1 100%;
+          min-width: 0;
+        }
+        .category table.has-ongoing th:nth-child(1),
+        .category table.has-ongoing td:nth-child(1) { width: 48%; }
+        .category table.has-ongoing th:nth-child(2),
+        .category table.has-ongoing td:nth-child(2) { width: 26%; }
 
         /* Include unchecked → collapse the deductions grid on mobile to save space */
         .deductions-off .deductions-grid {
