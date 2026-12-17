@@ -1328,6 +1328,19 @@
         color: #6b4f2c !important;
       }
 
+      /* Trial: softer amber buttons in light mode (dark text keeps 7:1 contrast) */
+      body.light button,
+      body.light .restart-btn,
+      body.light .hamburger-btn {
+        background: #d9a25a;
+        color: #2d1f0e;
+      }
+      body.light button.danger,
+      body.light .state-btn,
+      body.light button[style*="#555"] {
+        color: #fff;
+      }
+
       /* Phone: keep the figures on one line */
       @media (max-width: 600px) {
         .container {
