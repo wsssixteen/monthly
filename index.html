@@ -506,6 +506,11 @@
         background: #2e7d32;
         outline: 1px solid #4caf50;
       }
+      /* "set" lights up while the X field holds an unsaved change */
+      .state-popover button.pop-dirty {
+        background: #2e7d32;
+        color: #fff;
+      }
       .pop-custom.pop-sel {
         outline: 1px solid #4caf50;
         border-radius: 4px;
@@ -823,6 +828,10 @@
         background: #b8762a;
         color: #fff;
       }
+      body.light .state-popover button.pop-dirty {
+        background: #b8762a;
+        color: #fff;
+      }
       body.light .pop-custom {
         color: #7a5c35;
       }
@@ -1121,12 +1130,12 @@
     <!-- Floating popovers: row-state chooser + promote-target chooser -->
     <div class="state-popover" id="statePopover" style="display: none">
       <div class="pop-current" id="popCurrent">Current: 0 times | RM 0.00 (spent)</div>
-      <div class="pop-custom">Update: <input type="number" id="popTimesPaid" min="0" placeholder="times" onchange="popSetTimesPaid()" /> / <span id="popMaxTimes">0</span> <button onclick="popSetTimesPaid()">set</button></div>
+      <div class="pop-custom">Update: <input type="number" id="popTimesPaid" min="0" placeholder="times" oninput="popSetTimesPaid(true)" onchange="popSetTimesPaid()" /> / <span id="popMaxTimes">0</span></div>
     </div>
     <div class="state-popover" id="cadencePopover" style="display: none">
       <button data-cad="daily" onclick="popPickCadence('daily')">Daily</button>
       <button data-cad="weekly" onclick="popPickCadence('weekly')">Weekly</button>
-      <div class="pop-custom"><input type="number" id="popCadenceX" min="1" placeholder="X" /> times <button onclick="popSetCadenceX()">set</button></div>
+      <div class="pop-custom"><input type="number" id="popCadenceX" min="1" placeholder="X" oninput="popCadenceXDirty()" /> times <button id="popCadenceXSet" onclick="popSetCadenceX()">set</button></div>
       <div class="pop-divider"></div>
       <button class="pop-del" onclick="popDeleteRow()">Delete</button>
     </div>
@@ -1428,6 +1437,16 @@
         pop.querySelectorAll("button[data-cad]").forEach((b) =>
           b.classList.toggle("pop-sel", ongoing && b.dataset.cad === cadence));
         document.getElementById("popCadenceX").value = /^\d+$/.test(cadence) ? cadence : "";
+        popCadenceXDirty();
+      }
+
+      // Light up "set" while the X field differs from the row's saved custom count
+      function popCadenceXDirty() {
+        if (!popTargetRow) return;
+        const cadence = popTargetRow.dataset.cadence || "";
+        const saved = /^\d+$/.test(cadence) ? cadence : "";
+        document.getElementById("popCadenceXSet").classList.toggle(
+          "pop-dirty", document.getElementById("popCadenceX").value !== saved);
       }
 
       // Clamp a row's stored times-paid to its current installment count
@@ -1495,20 +1514,21 @@
         document.getElementById("promotePopover").style.display = "none";
       }
 
-      // "set" — save the times, recompute the current total. Reflects on BALANCE only;
-      // the popover stays open and refreshes its "Current:" line. Nothing else changes.
-      function popSetTimesPaid() {
+      // Update input — saves as you type (live, debounced) and on blur / Enter. Reflects on
+      // BALANCE only; the popover stays open and refreshes its "Current:" line.
+      function popSetTimesPaid(live) {
         if (!popTargetRow) return;
+        const v = document.getElementById("popTimesPaid").value;
+        if (live && v === "") return; // mid-edit: wait for a number; blur saves an empty field as 0
         if (popTargetRow.dataset.state !== "ongoing") popTargetRow.dataset.state = "ongoing";
         const n = rowInstallments(popTargetRow);
-        const v = document.getElementById("popTimesPaid").value;
         // times paid can't exceed the month's installments (N)
         const times = v === "" ? 0 : Math.min(Math.max(0, parseInt(v) || 0), n);
         popTargetRow.dataset.times = String(times);
         applyRowState(popTargetRow);
         calculate();
         syncPopover(popTargetRow);
-        autoSaveNow();
+        if (live) autoSaveDebounced(); else autoSaveNow();
       }
 
       document.addEventListener("click", function (e) {
