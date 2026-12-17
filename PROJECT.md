@@ -93,6 +93,15 @@ After a promote, the `#undoToast` appears bottom-center for 5s — **Undo** move
 - Keyboard focus ring: `:focus-visible` 2px `#4caf50` (dark) / `#6e4210` (light).
 - Light mode: `body.light` class toggled by `toggleLightMode()`. Container: `#e2d9cd` (darker than body `#f3eee7` for depth). "Include" label, checkbox accent, "Budgeting Workshop" text all have light mode overrides.
 
+## Style mix layer (2026-12, picked from Garden/Console)
+A single block at the END of `<style>` ("2026-12 MIX LAYER") overrides the original theme with the parts chosen card by card (decision page "Monthly: pick what to keep"). Remove that block to get the original look back.
+- **Font:** Hanken Grotesk 400–600 + italic, embedded as base64 woff2 (latin, ~48 KB) — no outside requests, app stays one file. Body 14px; inputs 14px desktop / 16px phone.
+- **Kept from the original (user's picks):** UPPERCASE section labels and Title Case buttons, centred Running total, green buttons in dark, beige/brown light theme, current panel corner sizes, filled ↺.
+- **Taken:** roomier panels (14–16px padding, 12px gaps); same column widths in every table (desktop, `table-layout: fixed`: Amount 24%, Running total 12% / 17% workshop, Notes 22%, actions 112px / 76px); thin row lines instead of cell boxes; category name 15px bold, total beside the buttons, drawn SVG chevron (rotated by `.collapsed`); NET/BALANCE figures 28px semibold (phone `clamp(20px, 6.4vw, 26px)`, never wraps).
+- **Dark:** page `#0c0d0c`, container `#181b18`, panels `#1d211d` with soft shadow, category header `#262b26`, net-box `#121612` so the figures glow; figure colours unchanged (`#4caf50` / `#ffb300`). Weekly/daily badge lights up amber (tinted fill + amber border); active ◐ keeps the grey button with an amber glyph and ring (replaces the green fill).
+- **Light:** brown ink kept; firmer lines (`#bba78a`, rows `#d3c4a8`); panels `#efe9de` with a soft warm shadow; figures Garden green `oklch(50% .135 142)` / clay `oklch(56% .13 66)`; badge amber-tinted; active ◐ amber glyph on cream. ✓ button `#7d6748`, PCB link `#2d6a1f`, placeholders darkened (contrast).
+- **Trial (own commit, drop to undo):** softer amber light-mode buttons `#d9a25a` with dark text `#2d1f0e`; red delete, ✓ and Reset keep white text.
+- Contrast checked in-page (all visible text, dark + light, desktop + phone): 0 WCAG AA failures.
 ## Salary Grid Layout (Desktop + Mobile)
 - **Income** — `.income-inputs` CSS grid: `auto 1fr` (label col | input col). "— optional" removed entirely.
 - **Salary Deductions** — `.deductions-grid` CSS grid: `1fr 1fr` (EPF/SOCSO left, EIS/Tax right).
