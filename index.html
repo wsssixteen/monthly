@@ -1094,9 +1094,16 @@
       .net-box {
         padding: 12px 16px;
       }
+      /* Hierarchy: section titles lead (13px bold capitals, darkest ink); category names step down */
       .commitments-title {
-        font-size: 12px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.7px;
+        color: #ededed;
         margin-bottom: 8px;
+      }
+      body.light .commitments-title {
+        color: #2d1f0e;
       }
       .small,
       .net-box .net-label,
@@ -1130,8 +1137,9 @@
         min-width: 0;
       }
       .header-left .title {
-        font-size: 15px;
+        font-size: 14px;
         font-weight: 600;
+        color: #d6d6d6;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1162,11 +1170,11 @@
       th {
         padding: 6px 6px;
         font-size: 12px;
-        border-bottom: 1px solid #3a423a;
+        border-bottom: 1px solid #3d3d3d;
       }
       td {
         padding: 5px 6px;
-        border-bottom: 1px solid #2b302b;
+        border-bottom: 1px solid #2b2b2b;
       }
       tr:last-child td {
         border-bottom: 0;
@@ -1187,18 +1195,18 @@
         .planning-row table th:nth-child(5) { width: 76px; }
       }
 
-      /* ===== Dark: deeper page, softer tinted panels with depth ===== */
+      /* ===== Dark: deeper page, soft neutral panels with depth ===== */
       body {
-        background: #0c0d0c;
+        background: #0c0c0c;
       }
       .container {
-        background: #181b18;
+        background: #1a1a1a;
         box-shadow: none;
       }
       .breakdown-box,
       .planning {
-        background: #1d211d;
-        border-color: #2e342e;
+        background: #1f1f1f;
+        border-color: #2f2f2f;
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(0, 0, 0, 0.22);
       }
       .planning-row .planning,
@@ -1206,22 +1214,22 @@
         box-shadow: none;
       }
       .category {
-        border-color: #2e342e;
-        background: #1d211d;
+        border-color: #2f2f2f;
+        background: #1f1f1f;
       }
       .category-header {
-        background: #262b26;
+        background: #262626;
       }
       .net-box {
-        background: #121612;
+        background: #141414;
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(0, 0, 0, 0.22);
       }
       input {
-        background: #141714;
-        border-color: #3a423a;
+        background: #151515;
+        border-color: #3d3d3d;
       }
       .separator-line {
-        background: #2e342e !important;
+        background: #2f2f2f !important;
       }
 
       /* Weekly/daily: the badge lights up in amber; ◐ keeps the plain button but shares the amber */
@@ -1258,7 +1266,7 @@
         background: #efe9de;
       }
       body.light .category-header {
-        background: #e3d9c6;
+        background: #e9e0cf;
       }
       body.light .net-box {
         background: #e6dfd0;
@@ -1307,13 +1315,13 @@
 
       /* Contrast fixes (some were already below AA on the live app) */
       input::placeholder {
-        color: #8f948f;
+        color: #8f8f8f;
       }
       body.light input::placeholder {
         color: #75644c;
       }
       body.light .title {
-        color: #2d1f0e;
+        color: #5a4228;
       }
       body.light .cat-subtotal {
         color: #6b4f2c;
