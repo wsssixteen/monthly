@@ -877,9 +877,19 @@
         background: #ddd5c0;
         color: #2d1f0e;
       }
-      body.light .state-popover button:hover {
-        background: #b8762a;
+      @media (hover: hover) {
+        body.light .state-popover button:hover {
+          background: #9a5f1c;
+          color: #fff;
+        }
+      }
+      body.light .state-popover button.pop-sel {
+        background: #9a5f1c;
         color: #fff;
+        outline: 1px solid #6e4210;
+      }
+      body.light .pop-custom.pop-sel {
+        outline-color: #6e4210;
       }
       body.light .pop-custom {
         color: #7a5c35;
