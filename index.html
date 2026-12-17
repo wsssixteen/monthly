@@ -1243,6 +1243,11 @@
     </div>
 
     <script>
+      // Display-only money format: 4662.75 → "4,662.75" (never used for saved or parsed values)
+      function money(n) {
+        return Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
       /* HAMBURGER MENU */
       function toggleHamburger() {
         document.getElementById("hamburgerMenu").classList.toggle("open");
@@ -1359,11 +1364,11 @@
         deductionsBox.style.opacity = deductionsEnabled ? "" : "0.35";
         deductionsBox.classList.toggle("deductions-off", !deductionsEnabled);
 
-        document.getElementById("epfVal").innerText = epf.toFixed(2);
-        document.getElementById("socsoVal").innerText = socso.toFixed(2);
-        document.getElementById("eisVal").innerText = eis.toFixed(2);
+        document.getElementById("epfVal").innerText = money(epf);
+        document.getElementById("socsoVal").innerText = money(socso);
+        document.getElementById("eisVal").innerText = money(eis);
         document.getElementById("netDisplay").innerText =
-          gross === 0 ? "—" : "RM " + net.toFixed(2);
+          gross === 0 ? "—" : "RM " + money(net);
 
         // Update label and subtitle
         document.getElementById("salaryLabel").innerText =
@@ -1487,7 +1492,7 @@
         const times = Math.min(parseInt(row.dataset.times) || 0, n);
         const amount = evalAmount(row.cells[1].querySelector("input").value);
         document.getElementById("popCurrent").textContent =
-          "Current: " + times + " times | RM " + (amount * times).toFixed(2) + " (spent)";
+          "Current: " + times + " times | RM " + money((amount * times)) + " (spent)";
         const tp = document.getElementById("popTimesPaid");
         tp.max = n; // limit = installments this month
         tp.value = (row.dataset.times !== undefined && row.dataset.times !== "") ? String(times) : "";
@@ -1964,7 +1969,7 @@
               if (!off) spent += val; // one-time, fully paid
             }
             running += planned;
-            row.cells[2].innerText = running.toFixed(2);
+            row.cells[2].innerText = money(running);
           }
 
           // Widen the Amount column (mobile) when this table shows a cadence badge
@@ -1975,17 +1980,17 @@
           const catSubtotal = cat.querySelector(".cat-subtotal");
           if (catSubtotal)
             catSubtotal.innerText =
-              running > 0 ? "RM " + running.toFixed(2) : "";
+              running > 0 ? "RM " + money(running) : "";
 
           if (!off) grand += running;
         });
 
-        document.getElementById("grandTotal").innerText = grand.toFixed(2);
+        document.getElementById("grandTotal").innerText = money(grand);
 
         let net = parseFloat(document.getElementById("net").value) || 0;
         let balance = net - grand;
 
-        document.getElementById("surplusAmount").innerText = balance.toFixed(2);
+        document.getElementById("surplusAmount").innerText = money(balance);
 
         const label = document.getElementById("surplusWrapper");
 
@@ -2008,7 +2013,7 @@
           balanceEl.classList.remove("neg");
         } else {
           const bal = net - spent;
-          balanceEl.innerText = "RM " + bal.toFixed(2);
+          balanceEl.innerText = "RM " + money(bal);
           balanceEl.classList.toggle("neg", bal < 0);
         }
       }
@@ -2100,7 +2105,7 @@
         for (let i = 1; i < rows.length; i++) {
           let val = evalAmount(rows[i].cells[1].querySelector("input").value);
           running += val;
-          rows[i].cells[2].innerText = running.toFixed(2);
+          rows[i].cells[2].innerText = money(running);
         }
       }
 
