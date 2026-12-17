@@ -1383,7 +1383,8 @@
         if (badge) {
           if (st === "ongoing") {
             const c = row.dataset.cadence || "daily";
-            badge.textContent = /^\d+$/.test(c) ? c + " times" : c;
+            const done = Math.min(parseInt(row.dataset.times) || 0, n);
+            badge.textContent = /^\d+$/.test(c) ? done + "/" + n + " times" : c + " " + done + "/" + n;
             badge.style.display = "";
           } else {
             badge.style.display = "none";
