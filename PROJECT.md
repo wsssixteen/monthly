@@ -91,7 +91,6 @@ After a promote, the `#undoToast` appears bottom-center for 5s — **Undo** move
 - Money display goes through `money(n)` → `4,662.75` (display only; the hidden `#net` input and saved data stay plain numbers).
 - Grey secondary text `#888` (was `#555`/`#666`, failed contrast). Light buttons `#9a5f1c` (white text 5.2:1); small amber text in light mode `#8a4f12`; light Surplus `#2d6a1f`.
 - Keyboard focus ring: `:focus-visible` 2px `#4caf50` (dark) / `#6e4210` (light).
-- **Desktop delete buttons** (`button.danger`, ≥601px): quiet red outline, red fill only on hover/focus. Phone keeps solid red.
 - Light mode: `body.light` class toggled by `toggleLightMode()`. Container: `#e2d9cd` (darker than body `#f3eee7` for depth). "Include" label, checkbox accent, "Budgeting Workshop" text all have light mode overrides.
 
 ## Salary Grid Layout (Desktop + Mobile)
