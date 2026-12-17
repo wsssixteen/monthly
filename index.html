@@ -1313,6 +1313,12 @@
         box-shadow: inset 0 0 0 1px rgba(154, 95, 28, 0.6);
       }
 
+      /* Category x always shows (collapsed or powered off too); the power button keeps its own rules */
+      .category.collapsed .header-btns button.danger,
+      .category.cat-disabled .header-btns button.danger {
+        display: inline-block;
+      }
+
       /* Contrast fixes (some were already below AA on the live app) */
       input::placeholder {
         color: #8f8f8f;
