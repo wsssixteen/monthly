@@ -1016,7 +1016,36 @@
       }
       body.light .logo {
         filter: brightness(0.7) contrast(2);
-      } 
+      }
+
+      /* Desktop: delete buttons are quiet outlines; red fill only on hover/focus */
+      @media (min-width: 601px) {
+        button.danger,
+        body.light button.danger {
+          background: transparent;
+          color: #ef5350;
+          box-shadow: inset 0 0 0 1px #5a2a2a;
+        }
+        body.light button.danger {
+          color: #8b2500;
+          box-shadow: inset 0 0 0 1px #c9a08a;
+        }
+        button.danger:focus-visible,
+        body.light button.danger:focus-visible {
+          background: #b71c1c;
+          color: #fff;
+        }
+      }
+      @media (min-width: 601px) and (hover: hover) {
+        button.danger:hover {
+          background: #b71c1c;
+          color: #fff;
+        }
+        body.light button.danger:hover {
+          background: #8b2500;
+          color: #fff;
+        }
+      }
     </style>
   </head>
   <body>
