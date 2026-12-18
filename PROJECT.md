@@ -105,6 +105,11 @@ A single block at the END of `<style>` ("2026-12 MIX LAYER") overrides the origi
 - **◐ active** is **solid amber** at full strength (like the old green fill), no outline: dark `#ffb300` with a dark icon `#1b1b1b`, light `#9a5f1c` with a white icon. The weekly/daily chip stays a soft amber tint — same colour family, so the two read as related. Light inactive ◐ matches ✓ (`#7d6748`).- **Trial (own commit, drop to undo):** softer amber light-mode buttons `#d9a25a` with dark text `#2d1f0e`; red delete, ✓ and Reset keep white text.
 - **Title hierarchy:** section titles (`.commitments-title`: INCOME, MONTHLY COMMITMENTS …) lead — 13px bold capitals, 0.7px tracking, darkest ink (`#ededed` dark / `#2d1f0e` light); category names step down — 14px semibold in a softer tone (`#d6d6d6` dark / `#5a4228` light) on a lighter light-mode bar (`#e9e0cf`).
 - Contrast checked in-page (all visible text, dark + light, desktop + phone): 0 WCAG AA failures.
+## Compact / Comfortable view (2026-12)
+- **Switch:** a `Compact` button beside Export / Import / Reset (desktop) and the same entry in the `≡` menu (phone), both `.density-btn`. The label names the view it switches **to** ("Compact" ↔ "Comfortable"); `aria-pressed` = compact on. `toggleDensity()` / `applyDensity(compact)`.
+- **Saved** like the theme: `localStorage` key `monthlyDensity` = `"compact"` / `"comfortable"`, restored at the top of `loadAuto()` beside `monthlyTheme`. Not part of `budgetData`, so Export/Import and saves are unchanged. Default = comfortable.
+- **What compact changes — spacing only** (one `body.compact` block at the very end of `<style>`): 13px text and inputs, tighter panel padding (8–10px), smaller gaps, tighter table cells and category bars, NET/BALANCE figures 24px. Colours, fonts and buttons are unchanged.
+- **Phone:** compact tightens spacing only — inputs stay 16px (iOS zooms below 16px) and buttons stay thumb-sized (≥32px), per the Impeccable touch-target advice.
 ## Salary Grid Layout (Desktop + Mobile)
 - **Income** — `.income-inputs` CSS grid: `auto 1fr` (label col | input col). "— optional" removed entirely.
 - **Salary Deductions** — `.deductions-grid` CSS grid: `1fr 1fr` (EPF/SOCSO left, EIS/Tax right).

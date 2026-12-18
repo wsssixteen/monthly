@@ -1393,6 +1393,85 @@
         .category table.has-ongoing th:nth-child(2),
         .category table.has-ongoing td:nth-child(2) { width: 36%; }
       }
+      /* ===== COMPACT VIEW (body.compact, toggled by the Compact button) — spacing only ===== */
+      body.compact {
+        font-size: 13px;
+      }
+      body.compact input:not([type="checkbox"]) {
+        font-size: 13px;
+        min-height: 24px;
+        padding: 2px 6px;
+      }
+      body.compact .container {
+        padding: 10px;
+      }
+      body.compact .salary-grid {
+        gap: 10px;
+        margin-bottom: 8px;
+      }
+      body.compact .breakdown-box,
+      body.compact .planning {
+        padding: 8px 10px;
+        line-height: 1.6;
+      }
+      body.compact .planning {
+        margin-top: 8px;
+      }
+      body.compact .planning-row {
+        gap: 8px;
+        margin-top: 8px;
+      }
+      body.compact .planning-row .planning {
+        margin-top: 0;
+      }
+      body.compact .net-box {
+        padding: 8px 12px;
+      }
+      body.compact .net-box .net-value {
+        font-size: 24px;
+      }
+      body.compact .category {
+        margin-top: 6px;
+      }
+      body.compact .category-header {
+        padding: 4px 8px;
+      }
+      body.compact .header-left .title {
+        font-size: 13px;
+      }
+      body.compact .category-body {
+        padding: 2px 6px 6px;
+      }
+      body.compact .category-body > button {
+        margin-top: 6px !important;
+      }
+      body.compact th {
+        padding: 3px 5px;
+      }
+      body.compact td {
+        padding: 2px 4px;
+      }
+      /* Phone: compact tightens spacing only — inputs stay 16px (no iOS zoom), buttons stay thumb-sized */
+      @media (max-width: 600px) {
+        body.compact input:not([type="checkbox"]) {
+          font-size: 16px;
+          min-height: 32px;
+          padding: 4px 6px;
+        }
+        body.compact .container {
+          padding: 6px;
+        }
+        body.compact .breakdown-box,
+        body.compact .planning {
+          padding: 8px;
+        }
+        body.compact td {
+          padding: 2px 2px;
+        }
+        body.compact .net-box .net-value {
+          font-size: clamp(20px, 6vw, 24px);
+        }
+      }
     </style>
   </head>
   <body>
@@ -1419,12 +1498,14 @@
               >
             </span>
           </button>
+          <button class="density-btn" onclick="toggleDensity()" style="background: #555" title="Switch between compact and comfortable spacing" aria-pressed="false">Compact</button>
           <button onclick="resetAll()" style="background: #555">Reset</button>
         </div>
         <button class="hamburger-btn" onclick="toggleHamburger()" aria-label="Menu">≡</button>
         <div class="hamburger-menu" id="hamburgerMenu">
           <button onclick="exportJSON(); closeHamburger()">Export</button>
           <button onclick="document.getElementById('importFile').click(); closeHamburger()">Import</button>
+          <button class="density-btn" onclick="toggleDensity(); closeHamburger()" style="background: #555" aria-pressed="false">Compact</button>
           <button onclick="resetAll(); closeHamburger()" style="background: #555">Reset</button>
         </div>
         <input type="file" id="importFile" hidden />
@@ -2656,6 +2737,8 @@
         if (localStorage.getItem("monthlyTheme") === "light") {
           document.body.classList.add("light");
         }
+        // Spacing density is a view preference too, stored apart from the budget data
+        applyDensity(localStorage.getItem("monthlyDensity") === "compact");
 
         let raw = localStorage.getItem("budgetData");
         if (!raw) {
@@ -2726,6 +2809,20 @@
       }
 
       document.addEventListener("DOMContentLoaded", loadAuto);
+
+      // Compact / comfortable spacing. The button names the view it switches TO.
+      function applyDensity(compact) {
+        document.body.classList.toggle("compact", compact);
+        document.querySelectorAll(".density-btn").forEach((b) => {
+          b.textContent = compact ? "Comfortable" : "Compact";
+          b.setAttribute("aria-pressed", String(compact));
+        });
+      }
+      function toggleDensity() {
+        const compact = !document.body.classList.contains("compact");
+        applyDensity(compact);
+        try { localStorage.setItem("monthlyDensity", compact ? "compact" : "comfortable"); } catch (e) {}
+      }
 
       function toggleLightMode() {
         const body = document.body;
