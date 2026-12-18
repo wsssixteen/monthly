@@ -1232,16 +1232,28 @@
         background: #2f2f2f !important;
       }
 
-      /* Weekly/daily: the badge lights up in amber; ◐ keeps the plain button but shares the amber */
+      /* Weekly/daily chip: filled amber, no outline, one fixed width so amount fields line up */
       .cadence-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 78px;
+        flex: none;
         color: #ffb300;
-        background: rgba(255, 179, 0, 0.13);
-        border-color: rgba(255, 179, 0, 0.55);
+        background: rgba(255, 179, 0, 0.16);
+        border-color: transparent;
       }
+      @media (min-width: 601px) {
+        .category table.has-ongoing td:nth-child(2) > div > input {
+          flex: 0 0 calc(100% - 82px);
+          width: auto;
+        }
+      }
+      /* Active ◐ keeps the original filled look (green dark / amber light), no outline */
       .ongoing-btn.ongoing-active {
-        background: #3a3a3a;
-        color: #ffb300;
-        box-shadow: inset 0 0 0 1px rgba(255, 179, 0, 0.6);
+        background: #2e7d32;
+        color: #fff;
+        box-shadow: none;
       }
 
       /* ===== Light: brown ink kept; firmer lines, gentle panel depth, Garden figure colours ===== */
@@ -1303,14 +1315,18 @@
         color: #b02000;
       }
       body.light .cadence-badge {
-        color: #8a4f12;
-        background: rgba(154, 95, 28, 0.12);
-        border-color: rgba(154, 95, 28, 0.5);
+        color: #7a4610;
+        background: rgba(154, 95, 28, 0.16);
+        border-color: transparent;
+      }
+      body.light .ongoing-btn {
+        background: #7d6748;
+        color: #fff;
       }
       body.light .ongoing-btn.ongoing-active {
-        background: #f3e6cf;
-        color: #8a4f12;
-        box-shadow: inset 0 0 0 1px rgba(154, 95, 28, 0.6);
+        background: #9a5f1c;
+        color: #fff;
+        box-shadow: none;
       }
 
       /* Category x always shows (collapsed or powered off too); the power button keeps its own rules */
@@ -1381,6 +1397,44 @@
         button {
           font-size: 14px;
         }
+        /* Weekly/daily chip beside the amount: one line, short word ("W 2/4"), every amount field the same width */
+        .category td:nth-child(2) > div {
+          flex-wrap: nowrap;
+          gap: 4px !important;
+        }
+        .category td:nth-child(2) > div > input {
+          flex: 1 1 auto;
+          min-width: 0;
+          width: 100%;
+          padding: 4px 4px 4px 6px;
+        }
+        .category table.has-ongoing td:nth-child(2) > div > input {
+          flex: 0 0 calc(100% - 52px);
+        }
+        .category td:nth-child(2) > div > .cadence-badge {
+          width: 48px;
+          min-height: 32px;
+          padding: 0 2px;
+          font-size: 11px;
+        }
+        .cadence-badge .cad-word {
+          font-size: 0;
+        }
+        .cadence-badge .cad-word::before {
+          content: attr(data-s);
+          font-size: 11px;
+          font-weight: 600;
+          margin-right: 3px;
+        }
+        /* One width set for every category table, so columns line up across categories */
+        .category table th:nth-child(1),
+        .category table td:nth-child(1),
+        .category table.has-ongoing th:nth-child(1),
+        .category table.has-ongoing td:nth-child(1) { width: 38%; }
+        .category table th:nth-child(2),
+        .category table td:nth-child(2),
+        .category table.has-ongoing th:nth-child(2),
+        .category table.has-ongoing td:nth-child(2) { width: 36%; }
       }
     </style>
   </head>
@@ -1795,7 +1849,15 @@
           if (st === "ongoing") {
             const c = row.dataset.cadence || "daily";
             const done = Math.min(parseInt(row.dataset.times) || 0, n);
-            badge.textContent = /^\d+$/.test(c) ? done + "/" + n + " times" : c + " " + done + "/" + n;
+            // Word in its own span: the phone shows only its first letter ("W 2/4"), desktop the whole word
+            const word = document.createElement("span");
+            word.className = "cad-word";
+            const custom = /^\d+$/.test(c);
+            word.textContent = custom ? " times" : c;
+            word.dataset.s = custom ? "" : c.charAt(0).toUpperCase();
+            badge.textContent = "";
+            if (custom) badge.append(done + "/" + n, word);
+            else badge.append(word, " " + done + "/" + n);
             badge.style.display = "";
           } else {
             badge.style.display = "none";
